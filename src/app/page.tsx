@@ -1,69 +1,147 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { RolePreset } from "@/lib/types";
+
+const PRESETS: RolePreset[] = [
+  "Backend Engineer",
+  "Full-Stack Engineer",
+  "AI / ML Engineer",
+  "Frontend Engineer",
+];
+
+const SAMPLE_REPORT_ID = "sample";
+
+export default function HomePage() {
+  const router = useRouter();
+  const [targetRole, setTargetRole] = useState<RolePreset>("Backend Engineer");
+  const [githubUsername, setGithubUsername] = useState("");
+  const [jdText, setJdText] = useState("");
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setStatus("Parsing inputs...");
+
+    try {
+      const form = new FormData();
+      form.append("targetRole", targetRole);
+      form.append("githubUsername", githubUsername.trim());
+      form.append("jdText", jdText.trim());
+      if (resumeFile) form.append("resume", resumeFile);
+
+      const res = await fetch("/api/analyze", { method: "POST", body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Analysis failed");
+      router.push(`/report/${data.id}`);
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Unexpected error");
+      setSubmitting(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="min-h-screen px-6 py-12">
+      <div className="mx-auto max-w-3xl border-t border-b border-[var(--rule-hairline)] py-8">
+        <header className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--rule-hairline)] pb-5">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)]">
+              SoloHack 2026 · Day 01 Intake
+            </p>
+            <h1 className="mt-1 text-2xl font-medium tracking-tight">
+              Skill-Gap Ledger
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => router.push(`/report/${SAMPLE_REPORT_ID}`)}
+            className="border border-[var(--rule-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono text-xs hover:border-[var(--ink-primary)]"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+            Try Sample Profile →
+          </button>
+        </header>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+              01 / Target Role Preset
+            </label>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {PRESETS.map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => setTargetRole(role)}
+                  className={`border px-3 py-1.5 text-sm ${
+                    targetRole === role
+                      ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[#F7F6F2]"
+                      : "border-[var(--rule-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
+                  }`}
+                >
+                  {role}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+                02 / Resume PDF
+              </label>
+              <input
+                type="file"
+                accept="application/pdf"
+                onChange={(e) => setResumeFile(e.target.files?.[0] ?? null)}
+                className="mt-2 block w-full border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-2 text-sm file:mr-3 file:border-0 file:bg-[var(--ink-primary)] file:px-2.5 file:py-1 file:font-mono file:text-xs file:text-[#F7F6F2]"
+              />
+            </div>
+
+            <div>
+              <label className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+                03 / GitHub Username (Public)
+              </label>
+              <input
+                type="text"
+                value={githubUsername}
+                onChange={(e) => setGithubUsername(e.target.value)}
+                placeholder="e.g. torvalds"
+                className="mt-2 w-full border border-[var(--rule-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-sm outline-none focus:border-[var(--ink-primary)]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+              04 / Job Description Notes (Optional)
+            </label>
+            <textarea
+              rows={5}
+              value={jdText}
+              onChange={(e) => setJdText(e.target.value)}
+              placeholder="Paste key requirements, stack expectations, or leave blank to use role baseline."
+              className="mt-2 w-full border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-3 text-sm outline-none focus:border-[var(--ink-primary)]"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+          </div>
+
+          <div className="flex items-center justify-between border-t border-[var(--rule-hairline)] pt-5">
+            <span className="font-mono text-xs text-[var(--ink-muted)]">
+              {status ?? "Target ingestion: < 10s · Output: structured gap + projects"}
+            </span>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="bg-[var(--accent-cobalt)] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-white disabled:opacity-50"
+            >
+              {submitting ? "Compiling..." : "Compile Gap Report"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
   );
 }
