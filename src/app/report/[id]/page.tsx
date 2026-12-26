@@ -1,15 +1,10 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { SAMPLE_REPORT, type ReportPayload } from "@/lib/sample";
 import ReportView from "@/components/ReportView";
 
-
-
-export default async function ReportPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+async function ReportContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   if (id === "sample") {
@@ -44,4 +39,22 @@ export default async function ReportPage({
   };
 
   return <ReportView initial={payload} />;
+}
+
+export default function ReportPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen px-6 py-12 font-mono text-xs text-[var(--ink-muted)]">
+          Loading dossier...
+        </main>
+      }
+    >
+      <ReportContent params={params} />
+    </Suspense>
+  );
 }
