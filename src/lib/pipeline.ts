@@ -89,7 +89,7 @@ export async function runSkillGapPipeline(input: {
           chart_series: {
             type: Type.ARRAY,
             items: {
-              type.OBJECT,
+              type: Type.OBJECT,
               properties: {
                 dimension: { type: Type.STRING },
                 current: { type: Type.INTEGER },
