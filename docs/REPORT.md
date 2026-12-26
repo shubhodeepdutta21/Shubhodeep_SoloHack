@@ -11,3 +11,4 @@ Candidates rarely know which concrete skills block them from a target role until
 
 ## Daily Log
 - Day 1 (2026-12-26): Scaffold, Supabase schema, editorial intake UI, initial commit.
+ Built /report/[id] dashboard, sample fixture, Recharts comparison chart, and task checkboxes.
