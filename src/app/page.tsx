@@ -3,13 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { RolePreset } from "@/lib/types";
-
-const PRESETS: RolePreset[] = [
-  "Backend Engineer",
-  "Full-Stack Engineer",
-  "AI / ML Engineer",
-  "Frontend Engineer",
-];
+import { RolePicker } from "@/components/RolePicker";
 
 const SAMPLE_REPORT_ID = "sample";
 
@@ -50,7 +44,7 @@ export default function HomePage() {
         <header className="mb-8 flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--rule-hairline)] pb-5">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-[var(--ink-muted)]">
-              SoloHack 2026 · Day 01 Intake
+              SoloHack 2026
             </p>
             <h1 className="mt-1 text-2xl font-medium tracking-tight">
               Skill-Gap Ledger
@@ -70,22 +64,7 @@ export default function HomePage() {
             <label className="block font-mono text-xs uppercase tracking-wider text-[var(--ink-muted)]">
               01 / Target Role Preset
             </label>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {PRESETS.map((role) => (
-                <button
-                  key={role}
-                  type="button"
-                  onClick={() => setTargetRole(role)}
-                  className={`border px-3 py-1.5 text-sm ${
-                    targetRole === role
-                      ? "border-[var(--ink-primary)] bg-[var(--ink-primary)] text-[#F7F6F2]"
-                      : "border-[var(--rule-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
-                  }`}
-                >
-                  {role}
-                </button>
-              ))}
-            </div>
+            <RolePicker value={targetRole} onChange={setTargetRole} />
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2">
